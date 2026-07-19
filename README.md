@@ -7,7 +7,8 @@ A ready-to-use [Postman](https://www.postman.com/) collection for the **Otodata 
 | File | Description |
 |---|---|
 | `Otodata_Nee-Vo_API.postman_collection.json` | Postman Collection (v2.1 format) covering all 18 documented endpoints |
-| `Otodata_Nee-Vo_API.pdf` | Official Otodata Nee-Vo API documentation (v29, modified 2026-04-24) — the source for this collection |
+
+The collection was built from Otodata's official Nee-Vo API documentation (v29, modified 2026-04-24), available from Otodata.
 
 ## Getting Started
 
@@ -92,12 +93,12 @@ Switch servers by changing the `baseUrl` collection variable.
 |---|---|---|---|
 | GetGasMeters | GET | `/meters` | Historical readings for modules with gas meter sensors |
 
-Full model definitions (`Device`, `DeviceUpdate`, `TankLevels`, `ReturnRequest`, `Rma`, `GasMeters`, etc.) and value enumerations (`SensorTrouble`, `Status`, `TankFormType`, `Product`, `ValueType`, warranty/RMA statuses) are in the PDF. Each Postman request's description also carries its parameters, error responses, and relevant notes.
+Full model definitions (`Device`, `DeviceUpdate`, `TankLevels`, `ReturnRequest`, `Rma`, `GasMeters`, etc.) and value enumerations (`SensorTrouble`, `Status`, `TankFormType`, `Product`, `ValueType`, warranty/RMA statuses) are in Otodata's official documentation. Each Postman request's description carries its parameters, error responses, and relevant notes.
 
 ## Notes & Known Limitations
 
 - **Activation Code is not available via this API.** The 9-character alphanumeric code that end users enter into the Nee-Vo mobile app is only visible on the Nee-Vo web portal device page (`https://neevo.otodata.ca/#/devices/{id}`), which also has a *Send* button to email it to the customer. The public API's `Device` model does not expose it. If programmatic access is needed, request the field from Otodata — the API gains new fields regularly.
-- **CreateDispatch method discrepancy.** The PDF lists the method as GET, but its own example uses POST. This collection uses POST (consistent with CancelDispatch), with a note in the request description.
+- **CreateDispatch method discrepancy.** The official documentation lists the method as GET, but its own example uses POST. This collection uses POST (consistent with CancelDispatch), with a note in the request description.
 - **Web portal deep link.** Any module's configuration page: `https://neevo.otodata.ca/#/devices/{id}` where `{id}` is the module serial number.
 
 ## Security
