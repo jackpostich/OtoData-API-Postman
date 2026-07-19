@@ -1,0 +1,905 @@
+{
+	"info": {
+		"name": "Otodata Nee-Vo API v29",
+		"description": "Postman collection for the Otodata Nee-Vo Remote Tank Level Monitor (RTLM) API, built from the official API documentation (v29, modified 2026-04-24).\n\n## Servers\n**Primary:**\n- https://neevo.otodata.ca/public/api/v1/DataService.svc\n- https://telematics.otodatanetwork.com:4431/v1.0/DataService.svc\n\n**Secondary (failover):**\n- https://neevo2.otodata.ca/public/api/v1/DataService.svc\n- https://telematics02.otodatanetwork.com:4431/v1.0/DataService.svc\n\nSet the `baseUrl` collection variable to the server you want to use.\n\n## Authentication\nEvery request requires an API Key (alphanumeric string). Generate or manage it at https://neevo.otodata.ca/#/integrations/apikey\n\nThe key can be provided two ways:\n1. As a URL query parameter: `?k=API_KEY`\n2. As an HTTP header: `Authorization: Bearer API_KEY`\n\nThis collection uses the Bearer header method (configured at the collection level with the `apiKey` variable). Each request also includes a disabled `k` query parameter if you prefer the URL method.\n\n## Output format\nThe default output is XML. All requests in this collection include `Accept: application/json; charset=utf-8` to get JSON. `Accept-Encoding: gzip` is recommended to reduce bandwidth.\n\n## Portal redirection\nDevice configuration page: https://neevo.otodata.ca/#/devices/{id} (where {id} is the module serial number).",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{apiKey}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "https://telematics.otodatanetwork.com:4431/v1.0/DataService.svc",
+			"type": "string",
+			"description": "Primary: https://telematics.otodatanetwork.com:4431/v1.0/DataService.svc or https://neevo.otodata.ca/public/api/v1/DataService.svc. Secondary: https://telematics02.otodatanetwork.com:4431/v1.0/DataService.svc or https://neevo2.otodata.ca/public/api/v1/DataService.svc"
+		},
+		{
+			"key": "apiKey",
+			"value": "YOUR_API_KEY_HERE",
+			"type": "string",
+			"description": "API key generated at https://neevo.otodata.ca/#/integrations/apikey"
+		},
+		{
+			"key": "deviceId",
+			"value": "123456",
+			"type": "string",
+			"description": "Otodata module serial number (integer)"
+		}
+	],
+	"item": [
+		{
+			"name": "Devices",
+			"item": [
+				{
+					"name": "GetDevices",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json; charset=utf-8"
+							},
+							{
+								"key": "Accept-Encoding",
+								"value": "gzip"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/devices?lastDateUtc=2018-11-22T13:00:00Z",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"devices"
+							],
+							"query": [
+								{
+									"key": "k",
+									"value": "{{apiKey}}",
+									"description": "Required (alternative to Authorization: Bearer header). Alphanumeric API key.",
+									"disabled": true
+								},
+								{
+									"key": "lastDateUtc",
+									"value": "2018-11-22T13:00:00Z",
+									"description": "Optional. ISO8601 date (UTC), example: 2018-11-22T13:00:00Z",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Returns a list of modules.\n\n**Success:** 200 OK — array of Device objects.\n\n**Errors:**\n- 400 Bad Request — {lastDateUtc} does not follow ISO8601 format\n- 403 Forbidden — {key} is missing or invalid"
+					},
+					"response": []
+				},
+				{
+					"name": "GetDevice",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json; charset=utf-8"
+							},
+							{
+								"key": "Accept-Encoding",
+								"value": "gzip"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/devices/{{deviceId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"devices",
+								"{{deviceId}}"
+							],
+							"query": [
+								{
+									"key": "k",
+									"value": "{{apiKey}}",
+									"description": "Required (alternative to Authorization: Bearer header). Alphanumeric API key.",
+									"disabled": true
+								},
+								{
+									"key": "sensor",
+									"value": "0",
+									"description": "Optional. Integer, sensor index of the device. Default: 0.",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Returns a module.\n\n**URL Parameters:**\n- {id} Required — integer, example: 123456\n- {sensor} Optional — integer, sensor index of the device. Default index 0.\n\n**Success:** 200 OK — Device object.\n\n**Errors:**\n- 400 Bad Request — {id} is not an integer\n- 403 Forbidden — {key} is missing or invalid\n- 404 — {id} is missing or invalid"
+					},
+					"response": []
+				},
+				{
+					"name": "GetSampleDevice",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json; charset=utf-8"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/devices/sample",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"devices",
+								"sample"
+							]
+						},
+						"description": "Returns a dummy module. No API key required.\n\n**Success:** 200 OK — Device object."
+					},
+					"response": []
+				},
+				{
+					"name": "GetDeviceWarranties",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json; charset=utf-8"
+							},
+							{
+								"key": "Accept-Encoding",
+								"value": "gzip"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/devices/{{deviceId}}/warranties",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"devices",
+								"{{deviceId}}",
+								"warranties"
+							],
+							"query": [
+								{
+									"key": "k",
+									"value": "{{apiKey}}",
+									"description": "Required (alternative to Authorization: Bearer header). Alphanumeric API key.",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Returns the warranties of a module.\n\n**URL Parameters:**\n- {id} Required — integer, example: 123456\n\n**Success:** 200 OK — List of DeviceWarranty objects, ordered from newest to oldest.\n\n**Errors:**\n- 400 Bad Request — {id} is not an integer\n- 403 Forbidden — {key} is missing or invalid\n- 404 — {id} is missing or invalid"
+					},
+					"response": []
+				},
+				{
+					"name": "UpdateDevice",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"description": "Required. application/json or application/xml"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json; charset=utf-8"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"Name\": \"Demo name for tank #123456\",\n    \"TankFormatName\": \"Propane 1000 gal\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/devices/{{deviceId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"devices",
+								"{{deviceId}}"
+							],
+							"query": [
+								{
+									"key": "k",
+									"value": "{{apiKey}}",
+									"description": "Required (alternative to Authorization: Bearer header). Alphanumeric API key.",
+									"disabled": true
+								},
+								{
+									"key": "sensor",
+									"value": "0",
+									"description": "Optional. Integer, sensor index of the device. Default: 0.",
+									"disabled": true
+								},
+								{
+									"key": "enforceValidation",
+									"value": "true",
+									"description": "Optional. Boolean. If true, the whole update is canceled if at least one field can't be updated as requested, and error details are returned. If not provided, errors are silently ignored.",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Modify a module.\n\n**Body:** a DeviceUpdate model. Available properties: LocationNumber, LocationName, Address, Capacity, City, Country, CustomerId, DatabaseId, Email, GeneralLedgerLocation, IsInstalled, Latitude, Longitude, MeasureDepth, MeasureHeight, MeasureWidth, Name, Note, Offset, PostalCode, Product, Region, Route, TankFormType, TankFormatName, TankName, TankNumber, TankSerialNumber, IsOnCall.\n\n**Success:** 200 OK — DeviceUpdateResult object.\n\n**Errors:**\n- 400 Bad Request — {id} is not an integer\n- 403 Forbidden — {key} is missing or invalid\n- 404 Not Found — {id} is missing or invalid\n\n**Details:**\n- a) A tank format may be associated to a specific product; the tank format and the device must be associated to the same product, otherwise changes are ignored. A tank format not associated to a specific product can be assigned to any device.\n- b) Associating a TankFormatName automatically sets: Capacity, TankFormType, MeasureDepth, MeasureHeight, MeasureWidth, Offset, TareWeight (for scale sensors), MaxUllage.\n- c) Those properties cannot be updated directly, except Capacity (settable only if the device is not already associated to a tank format).\n- d) Updating the device product to a different product unassigns the tank format (properties keep their values).\n- e) Tank formats can be created on the Nee-Vo web portal only.\n- f) For hydrostatic sensors, the product density must be between 0.3 and 2.0 g/cm³.\n- g) A TankFormatName assigned to a device with a hydrostatic pressure sensor must not have missing dimensions (Depth, Height, Width, Offset, MaxUllage).\n- h) A TankFormatName cannot be associated to a device with sensor type Open-Circuit Cage Belt."
+					},
+					"response": []
+				},
+				{
+					"name": "ResetDevice",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"description": "Required. application/json or application/xml"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json; charset=utf-8"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"Exclude\": [\"Name\", \"TankSerialNumber\"]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/devices/{{deviceId}}/reset",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"devices",
+								"{{deviceId}}",
+								"reset"
+							],
+							"query": [
+								{
+									"key": "k",
+									"value": "{{apiKey}}",
+									"description": "Required (alternative to Authorization: Bearer header). Alphanumeric API key.",
+									"disabled": true
+								}
+							]
+						},
+						"description": "⚠️ Clears all the customer data from the Nee-Vo database for a device.\n\n**Body:** a JSON object containing a list of property names to exclude from the reset. Any property from the Device model can be excluded.\n\n**Success:** 200 OK — empty content.\n\n**Errors:**\n- 400 Bad Request — {id} is not an integer\n- 403 Forbidden — {key} is missing or invalid\n- 404 — {id} is missing or invalid"
+					},
+					"response": []
+				}
+			],
+			"description": "Device (module) queries and updates."
+		},
+		{
+			"name": "Dispatch",
+			"item": [
+				{
+					"name": "CreateDispatch",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"description": "Required. application/json or application/xml"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json; charset=utf-8"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/devices/{{deviceId}}/createdispatch",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"devices",
+								"{{deviceId}}",
+								"createdispatch"
+							],
+							"query": [
+								{
+									"key": "k",
+									"value": "{{apiKey}}",
+									"description": "Required (alternative to Authorization: Bearer header). Alphanumeric API key.",
+									"disabled": true
+								},
+								{
+									"key": "sensor",
+									"value": "0",
+									"description": "Optional. Integer, sensor index of the device. Default: 0.",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Create a dispatch for a device. If an end-user using the Nee-Vo mobile application has enabled notifications, a push notification will be sent. If an integration is enabled, an event will be sent.\n\nNote: the doc's Method row says GET, but the official example uses POST (used here).\n\n**Body:** None.\n\n**Success:** 200 OK — empty content.\n\n**Errors:**\n- 400 Bad Request — {id} is not an integer\n- 403 Forbidden — {key} is missing or invalid\n- 404 — {id} is missing or invalid"
+					},
+					"response": []
+				},
+				{
+					"name": "CancelDispatch",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"description": "Required. application/json or application/xml"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json; charset=utf-8"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/devices/{{deviceId}}/canceldispatch",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"devices",
+								"{{deviceId}}",
+								"canceldispatch"
+							],
+							"query": [
+								{
+									"key": "k",
+									"value": "{{apiKey}}",
+									"description": "Required (alternative to Authorization: Bearer header). Alphanumeric API key.",
+									"disabled": true
+								},
+								{
+									"key": "sensor",
+									"value": "0",
+									"description": "Optional. Integer, sensor index of the device. Default: 0.",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Cancel a dispatch for a device. No push notification is sent to the end-user when cancelling a dispatch. If an integration is enabled, an event will be sent.\n\n**Body:** None.\n\n**Success:** 200 OK — empty content.\n\n**Errors:**\n- 400 Bad Request — {id} is not an integer\n- 403 Forbidden — {key} is missing or invalid\n- 404 — {id} is missing or invalid"
+					},
+					"response": []
+				}
+			],
+			"description": "Dispatch creation and cancellation for devices."
+		},
+		{
+			"name": "Tank Levels",
+			"item": [
+				{
+					"name": "GetTankLevels",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json; charset=utf-8"
+							},
+							{
+								"key": "Accept-Encoding",
+								"value": "gzip"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/tanklevels?startDateUtc=2018-04-25T08:30:00Z&endDateUtc=2019-01-10T20:30:00Z",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"tanklevels"
+							],
+							"query": [
+								{
+									"key": "k",
+									"value": "{{apiKey}}",
+									"description": "Required (alternative to Authorization: Bearer header). Alphanumeric API key.",
+									"disabled": true
+								},
+								{
+									"key": "startDateUtc",
+									"value": "2018-04-25T08:30:00Z",
+									"description": "Required. ISO8601 date (UTC), example: 2018-04-25T08:30:00Z"
+								},
+								{
+									"key": "endDateUtc",
+									"value": "2019-01-10T20:30:00Z",
+									"description": "Required. ISO8601 date (UTC), example: 2019-01-10T20:30:00Z"
+								},
+								{
+									"key": "page",
+									"value": "0",
+									"description": "Optional. Integer, page index of the results. Default: 0. Limited to 10000 readings per page.",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Get the historical level readings for all the modules linked to a company.\n\n**Success:** 200 OK — TankLevels object.\n\n**Errors:**\n- 400 Bad Request — {id} is not an integer\n- 403 Forbidden — {key} is missing or invalid\n- 404 — {startDateUtc} or {endDateUtc} is missing or invalid"
+					},
+					"response": []
+				},
+				{
+					"name": "GetDeviceTankLevels",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json; charset=utf-8"
+							},
+							{
+								"key": "Accept-Encoding",
+								"value": "gzip"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/devices/{{deviceId}}/tanklevels?startDateUtc=2018-04-25T08:30:00Z&endDateUtc=2019-01-10T20:30:00Z",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"devices",
+								"{{deviceId}}",
+								"tanklevels"
+							],
+							"query": [
+								{
+									"key": "k",
+									"value": "{{apiKey}}",
+									"description": "Required (alternative to Authorization: Bearer header). Alphanumeric API key.",
+									"disabled": true
+								},
+								{
+									"key": "startDateUtc",
+									"value": "2018-04-25T08:30:00Z",
+									"description": "Required. ISO8601 date (UTC), example: 2018-04-25T08:30:00Z"
+								},
+								{
+									"key": "endDateUtc",
+									"value": "2019-01-10T20:30:00Z",
+									"description": "Required. ISO8601 date (UTC), example: 2019-01-10T20:30:00Z"
+								},
+								{
+									"key": "sensor",
+									"value": "0",
+									"description": "Optional. Integer, sensor index of the device. Default: 0.",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Get the historical level readings for a single module.\n\n**URL Parameters:**\n- {id} Required — integer, example: 123456\n\n**Success:** 200 OK — TankLevels object.\n\n**Errors:**\n- 400 Bad Request — {id} is not an integer\n- 403 Forbidden — {key} is missing or invalid\n- 404 — {id}, {startDateUtc} or {endDateUtc} is missing or invalid"
+					},
+					"response": []
+				}
+			],
+			"description": "Historical tank level readings."
+		},
+		{
+			"name": "Reports",
+			"item": [
+				{
+					"name": "DownloadReport",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/downloadReport?format=CSV",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"downloadReport"
+							],
+							"query": [
+								{
+									"key": "k",
+									"value": "{{apiKey}}",
+									"description": "Required (alternative to Authorization: Bearer header). Alphanumeric API key.",
+									"disabled": true
+								},
+								{
+									"key": "format",
+									"value": "CSV",
+									"description": "Optional. Supported formats: Excel (default), CSV, SuburbanSoftware"
+								},
+								{
+									"key": "excludeNonInstalled",
+									"value": "true",
+									"description": "Optional. Boolean.",
+									"disabled": true
+								},
+								{
+									"key": "includeSubCompanies",
+									"value": "true",
+									"description": "Optional. Boolean.",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Download a summary report in different file formats.\n\n**Supported formats:** Excel (default), CSV, SuburbanSoftware.\n\n**Success:**\n- 200 OK — byte stream containing the file\n- 204 No Content\n\n**Errors:**\n- 403 Forbidden — {key} is missing or invalid\n\nTip: use Postman's \"Send and Download\" (arrow next to Send) to save the file."
+					},
+					"response": []
+				}
+			],
+			"description": "Summary report downloads."
+		},
+		{
+			"name": "Return Requests",
+			"item": [
+				{
+					"name": "GetReturnRequests",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json; charset=utf-8"
+							},
+							{
+								"key": "Accept-Encoding",
+								"value": "gzip"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/returnRequests?isOpen=true",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"returnRequests"
+							],
+							"query": [
+								{
+									"key": "k",
+									"value": "{{apiKey}}",
+									"description": "Required (alternative to Authorization: Bearer header). Alphanumeric API key.",
+									"disabled": true
+								},
+								{
+									"key": "isOpen",
+									"value": "true",
+									"description": "Required. Boolean. true = not completed Return Requests, false = completed Return Requests."
+								},
+								{
+									"key": "page",
+									"value": "0",
+									"description": "Optional. Integer, page index of the results. Default: 0. Limited to 100 results per page (default fallback: 10000).",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Get Return Requests and their associated items (Return Request Items) linked to a company.\n\n**Success:** 200 OK — List of ReturnRequest objects.\n\n**Errors:**\n- 403 Forbidden — {key} is missing or invalid"
+					},
+					"response": []
+				},
+				{
+					"name": "GetReturnRequest",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json; charset=utf-8"
+							},
+							{
+								"key": "Accept-Encoding",
+								"value": "gzip"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/returnRequests/:returnRequestId",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"returnRequests",
+								":returnRequestId"
+							],
+							"query": [
+								{
+									"key": "k",
+									"value": "{{apiKey}}",
+									"description": "Required (alternative to Authorization: Bearer header). Alphanumeric API key.",
+									"disabled": true
+								}
+							],
+							"variable": [
+								{
+									"key": "returnRequestId",
+									"value": "123456",
+									"description": "Required. Integer, example: 123456"
+								}
+							]
+						},
+						"description": "Get a single Return Request and its associated items (Return Request Items) linked to a company.\n\n**Success:** 200 OK — ReturnRequest object.\n\n**Errors:**\n- 400 Bad Request — {id} is not an integer\n- 403 Forbidden — {key} is missing or invalid"
+					},
+					"response": []
+				},
+				{
+					"name": "UpdateReturnRequest",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"description": "Required. application/json or application/xml"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json; charset=utf-8"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"Comment\": \"Base comment\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/returnRequests/:returnRequestNumber",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"returnRequests",
+								":returnRequestNumber"
+							],
+							"query": [
+								{
+									"key": "k",
+									"value": "{{apiKey}}",
+									"description": "Required (alternative to Authorization: Bearer header). Alphanumeric API key.",
+									"disabled": true
+								}
+							],
+							"variable": [
+								{
+									"key": "returnRequestNumber",
+									"value": "RR00001",
+									"description": "Required. Alphanumeric, example: RR00001"
+								}
+							]
+						},
+						"description": "Modify the comment of a Return Request.\n\n**Body:** a ReturnRequestUpdate model — { \"Comment\": string (max 2048) }.\n\n**Success:** 200 OK — UpdateReturnRequestResult object.\n\n**Errors:**\n- 400 Bad Request — the format of the {id} is invalid\n- 400 Bad Request — nothing to update\n- 403 Forbidden — {key} is missing or invalid\n- 403 Forbidden — client not found"
+					},
+					"response": []
+				}
+			],
+			"description": "Return request queries and updates."
+		},
+		{
+			"name": "RMAs",
+			"item": [
+				{
+					"name": "GetRmas",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json; charset=utf-8"
+							},
+							{
+								"key": "Accept-Encoding",
+								"value": "gzip"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/rmas?isOpen=true",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"rmas"
+							],
+							"query": [
+								{
+									"key": "k",
+									"value": "{{apiKey}}",
+									"description": "Required (alternative to Authorization: Bearer header). Alphanumeric API key.",
+									"disabled": true
+								},
+								{
+									"key": "isOpen",
+									"value": "true",
+									"description": "Required. Boolean. true = not completed, false = completed."
+								},
+								{
+									"key": "page",
+									"value": "0",
+									"description": "Optional. Integer, page index of the results. Default: 0. Limited to 100 results per page (default fallback: 10000).",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Get a list of RMAs and their associated items (RMA items) linked to a company.\n\n**Success:** 200 OK — List of Rma objects.\n\n**Errors:**\n- 403 Forbidden — {key} is missing or invalid"
+					},
+					"response": []
+				},
+				{
+					"name": "GetRma",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json; charset=utf-8"
+							},
+							{
+								"key": "Accept-Encoding",
+								"value": "gzip"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/rmas/:rmaId",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"rmas",
+								":rmaId"
+							],
+							"query": [
+								{
+									"key": "k",
+									"value": "{{apiKey}}",
+									"description": "Required (alternative to Authorization: Bearer header). Alphanumeric API key.",
+									"disabled": true
+								}
+							],
+							"variable": [
+								{
+									"key": "rmaId",
+									"value": "RMA123",
+									"description": "Required. String, example: RMA123"
+								}
+							]
+						},
+						"description": "Get a single RMA and its associated items (RMA items) linked to a company.\n\n**Success:** 200 OK — Rma object.\n\n**Errors:**\n- 403 Forbidden — {key} is missing or invalid\n- 403 Forbidden — {id} is missing or invalid"
+					},
+					"response": []
+				},
+				{
+					"name": "UpdateRmaItem",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"description": "Required. application/json or application/xml"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json; charset=utf-8"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"IsReconciled\": true,\n    \"CustomerComment\": \"Base comment\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/rmaItems/:rmaId/devices/{{deviceId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"rmaItems",
+								":rmaId",
+								"devices",
+								"{{deviceId}}"
+							],
+							"query": [
+								{
+									"key": "k",
+									"value": "{{apiKey}}",
+									"description": "Required (alternative to Authorization: Bearer header). Alphanumeric API key.",
+									"disabled": true
+								}
+							],
+							"variable": [
+								{
+									"key": "rmaId",
+									"value": "RMA001",
+									"description": "Required. String, example: RMA001"
+								}
+							]
+						},
+						"description": "Modify an RMA item.\n\n**URL Parameters:**\n- {rmaId} Required — string, example: RMA001\n- {deviceId} Required — integer, example: 12345678\n\n**Body:** an RmaItemUpdate model — { \"IsReconciled\": boolean, \"CustomerComment\": string (max 2048) }.\n\n**Success:** 200 OK — UpdateRmaItemResult object.\n\n**Errors:**\n- 400 Bad Request — the format of the {id} is invalid\n- 400 Bad Request — nothing to update\n- 400 Bad Request — RMA id is missing\n- 403 Forbidden — {key} is missing or invalid"
+					},
+					"response": []
+				}
+			],
+			"description": "RMA queries and RMA item updates."
+		},
+		{
+			"name": "Gas Meters",
+			"item": [
+				{
+					"name": "GetGasMeters",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json; charset=utf-8"
+							},
+							{
+								"key": "Accept-Encoding",
+								"value": "gzip"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/meters?startDateUtc=2025-01-15&endDateUtc=2025-02-15",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"meters"
+							],
+							"query": [
+								{
+									"key": "k",
+									"value": "{{apiKey}}",
+									"description": "Required (alternative to Authorization: Bearer header). Alphanumeric API key.",
+									"disabled": true
+								},
+								{
+									"key": "startDateUtc",
+									"value": "2025-01-15",
+									"description": "Required. ISO8601 date (UTC), example: 2025-01-15"
+								},
+								{
+									"key": "endDateUtc",
+									"value": "2025-02-15",
+									"description": "Required. ISO8601 date (UTC), example: 2025-02-15"
+								},
+								{
+									"key": "page",
+									"value": "0",
+									"description": "Optional. Integer, page index of the results. Default: 0. Limited to 10000 meters per page.",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Gets the historical level readings for all the modules linked to a company that have a gas meter sensor. Gets all devices with gas meters.\n\n**Success:** 200 OK — GasMeters object.\n\n**Errors:**\n- 403 Forbidden — {key} is missing or invalid\n- 404 — {startDateUtc} or {endDateUtc} is missing or invalid"
+					},
+					"response": []
+				}
+			],
+			"description": "Gas meter readings."
+		}
+	]
+}
